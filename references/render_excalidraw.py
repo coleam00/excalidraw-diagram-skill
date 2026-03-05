@@ -1,19 +1,24 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "playwright>=1.40.0",
+# ]
+# ///
 """Render Excalidraw JSON to PNG using Playwright + headless Chromium.
 
 Usage:
-    cd .claude/skills/excalidraw-diagram/references
-    uv run python render_excalidraw.py <path-to-file.excalidraw> [--output path.png] [--scale 2] [--width 1920]
+    .claude/skills/excalidraw-diagram/references/render_excalidraw.py <path-to-file.excalidraw> [--output path.png] [--scale 2] [--width 1920]
 
-First-time setup:
-    cd .claude/skills/excalidraw-diagram/references
-    uv sync
-    uv run playwright install chromium
+First-time setup (install Chromium browser binary):
+    .claude/skills/excalidraw-diagram/references/render_excalidraw.py --install
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -81,7 +86,7 @@ def render(
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("ERROR: playwright not installed.", file=sys.stderr)
-        print("Run: cd .claude/skills/excalidraw-diagram/references && uv sync && uv run playwright install chromium", file=sys.stderr)
+        print("Run: .claude/skills/excalidraw-diagram/references/render_excalidraw.py --install", file=sys.stderr)
         sys.exit(1)
 
     # Read and validate
@@ -128,7 +133,7 @@ def render(
         except Exception as e:
             if "Executable doesn't exist" in str(e) or "browserType.launch" in str(e):
                 print("ERROR: Chromium not installed for Playwright.", file=sys.stderr)
-                print("Run: cd .claude/skills/excalidraw-diagram/references && uv run playwright install chromium", file=sys.stderr)
+                print("Run: .claude/skills/excalidraw-diagram/references/render_excalidraw.py --install", file=sys.stderr)
                 sys.exit(1)
             raise
 
@@ -171,11 +176,19 @@ def render(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render Excalidraw JSON to PNG")
-    parser.add_argument("input", type=Path, help="Path to .excalidraw JSON file")
+    parser.add_argument("input", nargs="?", type=Path, help="Path to .excalidraw JSON file")
     parser.add_argument("--output", "-o", type=Path, default=None, help="Output PNG path (default: same name with .png)")
     parser.add_argument("--scale", "-s", type=int, default=2, help="Device scale factor (default: 2)")
     parser.add_argument("--width", "-w", type=int, default=1920, help="Max viewport width (default: 1920)")
+    parser.add_argument("--install", action="store_true", help="Install Chromium browser binary for Playwright")
     args = parser.parse_args()
+
+    if args.install:
+        subprocess.run(["playwright", "install", "chromium"], check=True)
+        return
+
+    if args.input is None:
+        parser.error("the following arguments are required: input")
 
     if not args.input.exists():
         print(f"ERROR: File not found: {args.input}", file=sys.stderr)
