@@ -36,6 +36,23 @@ uv sync
 uv run playwright install chromium
 ```
 
+### Optional: Preview-link publishing
+
+If you want the agent to return a directly openable Excalidraw link after generating a local `.excalidraw` file, install:
+
+```bash
+gh auth login
+python3 --version
+```
+
+Then the agent can run:
+
+```bash
+bash {baseDir}/scripts/excalidraw-preview.sh path/to/diagram.excalidraw
+```
+
+This uploads the final diagram to a GitHub gist, verifies the `raw_url` is reachable, and returns an `https://excalidraw.com/#url=...` link.
+
 ## Usage
 
 Ask your coding agent to create a diagram:
@@ -43,6 +60,8 @@ Ask your coding agent to create a diagram:
 > "Create an Excalidraw diagram showing how the AG-UI protocol streams events from an AI agent to a frontend UI"
 
 The skill handles the rest — concept mapping, layout, JSON generation, rendering, and visual validation.
+
+If you want a shareable preview link instead of only a local file, ask the agent to publish the finished `.excalidraw` file with the preview helper.
 
 ## Customize Colors
 
@@ -53,6 +72,8 @@ Edit `references/color-palette.md` to match your brand. Everything else in the s
 ```
 excalidraw-diagram/
   SKILL.md                          # Design methodology + workflow
+  scripts/
+    excalidraw-preview.sh           # Publish a finished diagram as an Excalidraw preview link
   references/
     color-palette.md                # Brand colors (edit this to customize)
     element-templates.md            # JSON templates for each element type
