@@ -9,6 +9,10 @@ Generate `.excalidraw` JSON files that **argue visually**, not just display info
 
 **Setup:** If the user asks you to set up this skill (renderer, dependencies, etc.), see `README.md` for instructions.
 
+**Default delivery:** Generate a local `.excalidraw` file and validate it visually.
+
+**Optional preview-link delivery:** If the user explicitly wants a directly openable Excalidraw link, run `scripts/excalidraw-preview.sh <file.excalidraw>` after the diagram is final. The helper uploads the file to a GitHub gist, resolves the authoritative `raw_url`, and prints an `https://excalidraw.com/#url=...` link. Do not treat upload or publishing as required for normal diagram generation.
+
 ## Customization
 
 **All colors and brand-specific styles live in one file:** `references/color-palette.md`. Read it before generating any diagram and use it as the single source of truth for all color choices — shape fills, strokes, text colors, evidence artifact backgrounds, everything.
@@ -507,6 +511,35 @@ cd .claude/skills/excalidraw-diagram/references
 uv sync
 uv run playwright install chromium
 ```
+
+## Publish Preview Link (Optional)
+
+Use this only when the user wants a shareable Excalidraw link instead of only a local file.
+
+### Helper
+
+```bash
+bash {baseDir}/scripts/excalidraw-preview.sh <path-to-file.excalidraw>
+```
+
+The helper:
+
+- validates that the input file exists and is valid Excalidraw JSON
+- creates a secret gist by default
+- resolves the gist `raw_url`
+- verifies that the `raw_url` is reachable
+- prints `GIST_URL=...`, `RAW_URL=...`, and `EXCALIDRAW_URL=...`
+
+### Requirements
+
+- `gh` installed and authenticated with gist access
+- `python3` available for JSON validation and URL encoding
+
+### Important notes
+
+- Preview-link publishing is optional and networked. The default workflow is still local-file generation.
+- A local filesystem path alone cannot be turned into a portable Excalidraw link.
+- The helper verifies that the `RAW_URL` is reachable before printing the final Excalidraw link.
 
 ---
 
