@@ -1,6 +1,6 @@
 ---
 name: excalidraw-diagram-v2
-description: [UPGRADED v2] Create Excalidraw diagram JSON files with deterministic bounding boxes and collision detection. Use when visualizing workflows or architectures.
+description: (v2) Create Excalidraw diagram JSON files that make visual arguments, featuring deterministic bounding box calculations. Use when the user wants to visualize workflows, architectures, or concepts.
 tools:
   - name: calculate_excalidraw_bounds
     description: Calculates the exact pixel width and height required for a text block or its parent container in Excalidraw.
@@ -31,8 +31,17 @@ You are prohibited from guessing the `width` or `height` of any text element or 
 
 Before generating the final JSON:
 1. Determine the exact text content (including `\n` line breaks), font family (1, 2, or 3), and font size.
-2. Call the `calculate_excalidraw_bounds` tool with these exact parameters.
-3. Use the returned `reqWidth` and `reqHeight` integers EXACTLY as the `width` and `height` values for BOTH the text element and its parent container shape.
+2. Call the `calculate_excalidraw_bounds` tool. **Note: Execute this tool via shell if it is not in your direct tool list:**
+   ```bash
+   echo '{"text": "YOUR_TEXT", "font_family": 1, "font_size": 20}' | cd references/utils && uv run python bounds_tool.py
+   ```
+3. Use the returned values as follows to ensure PERFECT centering:
+   - **Shape/Container**: Use `containerWidth` and `containerHeight`.
+   - **Text Element**:
+     - Set `width` to `textWidth` and `height` to `textHeight`.
+     - Set `x` to `container_x + (containerWidth - textWidth) / 2`.
+     - Set `y` to `container_y + (containerHeight - textHeight) / 2`.
+     - Set `verticalAlign` to `"middle"` and `textAlign` to `"center"`.
 4. Never allow text width to exceed its container width.
 
 ## Customization
@@ -477,7 +486,7 @@ You cannot judge a diagram from JSON alone. After generating or editing the Exca
 ### How to Render
 
 ```bash
-cd references && uv run python render_excalidraw.py <path-to-file.excalidraw>
+cd .claude/skills/excalidraw-diagram/references && uv run python render_excalidraw.py <path-to-file.excalidraw>
 ```
 
 This outputs a PNG next to the `.excalidraw` file. Then use the **Read tool** on the PNG to actually view it.
@@ -529,7 +538,7 @@ The loop is done when:
 ### First-Time Setup
 If the render script hasn't been set up yet:
 ```bash
-cd references
+cd .claude/skills/excalidraw-diagram/references
 uv sync
 uv run playwright install chromium
 ```

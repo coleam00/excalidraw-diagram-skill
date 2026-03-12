@@ -9,16 +9,7 @@ def calculate_excalidraw_bounds(
 ) -> dict:
     """
     Calculates the exact pixel width and height required for a text block in Excalidraw.
-    
-    Args:
-        text: The text to be rendered.
-        font_family: Excalidraw font code: 1 (Virgil), 2 (Helvetica), or 3 (Cascadia).
-        font_size: The font size in pixels.
-        current_width: The current width of the element in the JSON.
-        current_height: The current height of the element in the JSON.
-        
-    Returns:
-        dict: A dictionary containing 'reqWidth', 'reqHeight', 'overflowDetected', and 'error' (if overflow).
+    Returns both the tight text bounds and the recommended container bounds.
     """
     # 1. Constants
     PADDING_X = 12
@@ -43,36 +34,27 @@ def calculate_excalidraw_bounds(
         if line_width > max_line_width:
             max_line_width = line_width
             
-    # 4. Calculate total height
-    total_text_height = (font_size * LINE_HEIGHT_MULTIPLIER) * len(lines)
+    # 4. Calculate tight text height (without padding)
+    # This is the actual height occupied by the lines of text
+    text_height = (font_size * LINE_HEIGHT_MULTIPLIER) * len(lines)
+    text_width = max_line_width
     
-    # 5. Apply padding, 5% safety buffer, and round up
-    req_width = math.ceil((max_line_width + (PADDING_X * 2)) * 1.05)
-    req_height = math.ceil((total_text_height + (PADDING_Y * 2)) * 1.05)
+    # 5. Calculate recommended container bounds (with padding and buffer)
+    # We use a 10% safety buffer for height to ensure the renderer has room to center
+    container_width = math.ceil((text_width + (PADDING_X * 2)) * 1.05)
+    container_height = math.ceil((text_height + (PADDING_Y * 2)) * 1.10)
     
-    # 6. Overflow detection
+    # 6. Overflow detection (if current bounds were provided)
     overflow_detected = False
-    error_msg = None
-    
-    if current_width is not None and current_width < req_width:
+    if current_width is not None and current_width < math.ceil(text_width):
         overflow_detected = True
-    if current_height is not None and current_height < req_height:
+    if current_height is not None and current_height < math.ceil(text_height):
         overflow_detected = True
-        
-    if overflow_detected:
-        error_msg = (
-            f"Text overflow detected. Actual: {current_width}x{current_height}, "
-            f"Required: {req_width}x{req_height}. "
-            f"ACTION: Please use these exact required dimensions for the element."
-        )
     
-    result = {
-        "reqWidth": req_width,
-        "reqHeight": req_height,
+    return {
+        "textWidth": math.ceil(text_width),
+        "textHeight": math.ceil(text_height),
+        "containerWidth": container_width,
+        "containerHeight": container_height,
         "overflowDetected": overflow_detected
     }
-    
-    if error_msg:
-        result["error"] = error_msg
-        
-    return result
