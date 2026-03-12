@@ -1,6 +1,22 @@
 ---
-name: excalidraw-diagram
-description: Create Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts.
+name: excalidraw-diagram-v2
+description: [UPGRADED v2] Create Excalidraw diagram JSON files with deterministic bounding boxes and collision detection. Use when visualizing workflows or architectures.
+tools:
+  - name: calculate_excalidraw_bounds
+    description: Calculates the exact pixel width and height required for a text block or its parent container in Excalidraw.
+    parameters:
+      type: object
+      properties:
+        text:
+          type: string
+          description: "The exact text to be rendered. Use \\n for line breaks."
+        font_family:
+          type: integer
+          description: "Excalidraw font code: 1 (Virgil), 2 (Helvetica), or 3 (Cascadia)."
+        font_size:
+          type: integer
+          description: "The font size in pixels. Standard defaults are usually 16 or 20."
+      required: [text, font_family, font_size]
 ---
 
 # Excalidraw Diagram Creator
@@ -8,6 +24,16 @@ description: Create Excalidraw diagram JSON files that make visual arguments. Us
 Generate `.excalidraw` JSON files that **argue visually**, not just display information.
 
 **Setup:** If the user asks you to set up this skill (renderer, dependencies, etc.), see `README.md` for instructions.
+
+## CRITICAL: Deterministic Dimensions
+
+You are prohibited from guessing the `width` or `height` of any text element or any shape (rectangle, ellipse, diamond) that contains text.
+
+Before generating the final JSON:
+1. Determine the exact text content (including `\n` line breaks), font family (1, 2, or 3), and font size.
+2. Call the `calculate_excalidraw_bounds` tool with these exact parameters.
+3. Use the returned `reqWidth` and `reqHeight` integers EXACTLY as the `width` and `height` values for BOTH the text element and its parent container shape.
+4. Never allow text width to exceed its container width.
 
 ## Customization
 
@@ -451,7 +477,7 @@ You cannot judge a diagram from JSON alone. After generating or editing the Exca
 ### How to Render
 
 ```bash
-cd .claude/skills/excalidraw-diagram/references && uv run python render_excalidraw.py <path-to-file.excalidraw>
+cd references && uv run python render_excalidraw.py <path-to-file.excalidraw>
 ```
 
 This outputs a PNG next to the `.excalidraw` file. Then use the **Read tool** on the PNG to actually view it.
@@ -503,7 +529,7 @@ The loop is done when:
 ### First-Time Setup
 If the render script hasn't been set up yet:
 ```bash
-cd .claude/skills/excalidraw-diagram/references
+cd references
 uv sync
 uv run playwright install chromium
 ```
