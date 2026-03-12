@@ -17,6 +17,16 @@ import json
 import sys
 from pathlib import Path
 
+# Import the bounding box utility
+try:
+    from utils.bounds import calculate_excalidraw_bounds
+    from utils.collisions import detect_collisions
+except ImportError:
+    # Fallback if running from a context where utils is not in path
+    sys.path.append(str(Path(__file__).parent))
+    from utils.bounds import calculate_excalidraw_bounds
+    from utils.collisions import detect_collisions
+
 
 def validate_excalidraw(data: dict) -> list[str]:
     """Validate Excalidraw JSON structure. Returns list of errors (empty = valid)."""
@@ -31,6 +41,29 @@ def validate_excalidraw(data: dict) -> list[str]:
         errors.append("'elements' must be an array")
     elif len(data["elements"]) == 0:
         errors.append("'elements' array is empty — nothing to render")
+    else:
+        # Check for text overflows
+        for el in data["elements"]:
+            if el.get("type") == "text" and not el.get("isDeleted"):
+                text = el.get("text", "")
+                font_family = el.get("fontFamily", 1)
+                font_size = el.get("fontSize", 20)
+                width = el.get("width", 0)
+                height = el.get("height", 0)
+                el_id = el.get("id", "unknown")
+
+                bounds = calculate_excalidraw_bounds(
+                    text, font_family, font_size, 
+                    current_width=width, current_height=height
+                )
+                
+                if bounds.get("overflowDetected"):
+                    error_msg = bounds.get("error", "Text overflow: container is too small for the text.")
+                    errors.append(f"Element '{el_id}': {error_msg}")
+
+        # Check for component collisions (overstacking)
+        collision_errors = detect_collisions(data["elements"], min_gap=30.0)
+        errors.extend(collision_errors)
 
     return errors
 

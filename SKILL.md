@@ -1,6 +1,22 @@
 ---
-name: excalidraw-diagram
-description: Create Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts.
+name: excalidraw-diagram-v2
+description: (v2) Create Excalidraw diagram JSON files that make visual arguments, featuring deterministic bounding box calculations. Use when the user wants to visualize workflows, architectures, or concepts.
+tools:
+  - name: calculate_excalidraw_bounds
+    description: Calculates the exact pixel width and height required for a text block or its parent container in Excalidraw.
+    parameters:
+      type: object
+      properties:
+        text:
+          type: string
+          description: "The exact text to be rendered. Use \\n for line breaks."
+        font_family:
+          type: integer
+          description: "Excalidraw font code: 1 (Virgil), 2 (Helvetica), or 3 (Cascadia)."
+        font_size:
+          type: integer
+          description: "The font size in pixels. Standard defaults are usually 16 or 20."
+      required: [text, font_family, font_size]
 ---
 
 # Excalidraw Diagram Creator
@@ -8,6 +24,25 @@ description: Create Excalidraw diagram JSON files that make visual arguments. Us
 Generate `.excalidraw` JSON files that **argue visually**, not just display information.
 
 **Setup:** If the user asks you to set up this skill (renderer, dependencies, etc.), see `README.md` for instructions.
+
+## CRITICAL: Deterministic Dimensions
+
+You are prohibited from guessing the `width` or `height` of any text element or any shape (rectangle, ellipse, diamond) that contains text.
+
+Before generating the final JSON:
+1. Determine the exact text content (including `\n` line breaks), font family (1, 2, or 3), and font size.
+2. Call the `calculate_excalidraw_bounds` tool. **Note: Execute this tool via shell if it is not in your direct tool list:**
+   ```bash
+   echo '{"text": "YOUR_TEXT", "font_family": 1, "font_size": 20}' | cd references/utils && uv run python bounds_tool.py
+   ```
+3. Use the returned values as follows to ensure PERFECT centering:
+   - **Shape/Container**: Use `containerWidth` and `containerHeight`.
+   - **Text Element**:
+     - Set `width` to `textWidth` and `height` to `textHeight`.
+     - Set `x` to `container_x + (containerWidth - textWidth) / 2`.
+     - Set `y` to `container_y + (containerHeight - textHeight) / 2`.
+     - Set `verticalAlign` to `"middle"` and `textAlign` to `"center"`.
+4. Never allow text width to exceed its container width.
 
 ## Customization
 
