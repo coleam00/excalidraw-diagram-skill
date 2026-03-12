@@ -13,11 +13,16 @@ Compatible with any coding agent that supports skills. For agents that read from
 
 ## Installation
 
-Clone or download this repo, then copy it into your project's `.claude/skills/` directory:
+Clone this repo as a submodule into your project's `.claude/skills/` directory:
 
 ```bash
-git clone https://github.com/coleam00/excalidraw-diagram-skill.git
-cp -r excalidraw-diagram-skill .claude/skills/excalidraw-diagram
+git submodule add git@github.com:ChuaHanChong/excalidraw-diagram-skill.git .claude/skills/excalidraw
+```
+
+Or clone it directly:
+
+```bash
+git clone git@github.com:ChuaHanChong/excalidraw-diagram-skill.git .claude/skills/excalidraw
 ```
 
 ## Setup
@@ -31,7 +36,7 @@ Just tell your agent: *"Set up the Excalidraw diagram skill renderer by followin
 **Option B: Manual**
 
 ```bash
-cd .claude/skills/excalidraw-diagram/references
+cd .claude/skills/excalidraw/references
 uv sync
 uv run playwright install chromium
 ```
@@ -51,7 +56,7 @@ Edit `references/color-palette.md` to match your brand. Everything else in the s
 ## File Structure
 
 ```
-excalidraw-diagram/
+excalidraw/
   SKILL.md                          # Design methodology + workflow
   references/
     color-palette.md                # Brand colors (edit this to customize)
