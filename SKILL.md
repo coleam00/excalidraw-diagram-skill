@@ -1,13 +1,13 @@
 ---
 name: excalidraw-diagram
-description: Create Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts.
+description: "**WORKFLOW SKILL** — Generate Excalidraw diagram JSON files that argue visually, not just display information. USE FOR: visualizing workflows, architectures, protocols, system designs, data flows, or any concept that benefits from a visual argument. Produces .excalidraw JSON files with optional PNG rendering via Playwright. Handles concept mapping, layout, JSON generation, and visual validation. DO NOT USE FOR: simple text formatting, non-visual documentation, or tasks unrelated to diagramming."
 ---
 
 # Excalidraw Diagram Creator
 
 Generate `.excalidraw` JSON files that **argue visually**, not just display information.
 
-**Setup:** If the user asks you to set up this skill (renderer, dependencies, etc.), see `README.md` for instructions.
+**Setup:** If the user asks you to set up this skill (renderer, dependencies, etc.), see the `README.md` in this skill's directory for instructions.
 
 ## Customization
 
@@ -207,7 +207,7 @@ After generating the JSON, you MUST run the render-view-fix loop until the diagr
 
 ## Large / Comprehensive Diagram Strategy
 
-**For comprehensive or technical diagrams, you MUST build the JSON one section at a time.** Do NOT attempt to generate the entire file in a single pass. This is a hard constraint — Claude Code has a ~32,000 token output limit per response, and a comprehensive diagram easily exceeds that in one shot. Even if it didn't, generating everything at once leads to worse quality. Section-by-section is better in every way.
+**For comprehensive or technical diagrams, you MUST build the JSON one section at a time.** Do NOT attempt to generate the entire file in a single pass. Coding agents have output token limits, and a comprehensive diagram easily exceeds them in one shot. Even if it didn't, generating everything at once leads to worse quality. Section-by-section is better in every way.
 
 ### The Section-by-Section Workflow
 
@@ -246,7 +246,7 @@ Each section should be independently understandable: its elements, internal arro
 ### What NOT to Do
 
 - **Don't generate the entire diagram in one response.** You will hit the output token limit and produce truncated, broken JSON. Even if the diagram is small enough to fit, splitting into sections produces better results.
-- **Don't use a coding agent** to generate the JSON. The agent won't have sufficient context about the skill's rules, and the coordination overhead negates any benefit.
+- **Don't delegate JSON generation to a sub-agent.** The sub-agent won't have sufficient context about the skill's rules, and the coordination overhead negates any benefit.
 - **Don't write a Python generator script.** The templating and coordinate math seem helpful but introduce a layer of indirection that makes debugging harder. Hand-crafted JSON with descriptive IDs is more maintainable.
 
 ---
@@ -422,6 +422,109 @@ Settings: `fontSize: 16`, `fontFamily: 3`, `textAlign: "center"`, `verticalAlign
 
 ---
 
+## Text Sizing & Container Fitting (CRITICAL)
+
+Text bleed (text overflowing its container) is the most common visual defect. **Every text element bound to a container must fit inside it.** Follow these rules precisely.
+
+### Character Width Estimation
+
+For `fontFamily: 3` (monospace), each character is approximately:
+
+| fontSize | Char width (px) | Line height (px) at lineHeight 1.25 |
+|----------|-----------------|--------------------------------------|
+| 12       | ~7.2            | 15                                   |
+| 14       | ~8.4            | 17.5                                 |
+| 16       | ~9.6            | 20                                   |
+| 20       | ~12.0           | 25                                   |
+| 24       | ~14.4           | 30                                   |
+| 28       | ~16.8           | 35                                   |
+
+**Formula**: `charWidth ≈ fontSize × 0.6`
+**Formula**: `lineHeightPx = fontSize × lineHeight` (where `lineHeight` is 1.25)
+
+### Container Padding
+
+Excalidraw applies internal padding between a container's edge and its bound text. Account for this when sizing:
+
+| Shape Type   | Horizontal padding (each side) | Vertical padding (each side) | Usable text width            | Usable text height           |
+|--------------|-------------------------------|------------------------------|------------------------------|------------------------------|
+| **Rectangle** | 20px                         | 20px                         | `containerWidth - 40`        | `containerHeight - 40`       |
+| **Diamond**   | ~28% of width each side      | ~28% of height each side     | `containerWidth × 0.44`      | `containerHeight × 0.44`     |
+| **Ellipse**   | ~23% of width each side      | ~23% of height each side     | `containerWidth × 0.54`      | `containerHeight × 0.54`     |
+
+**Diamond and ellipse shapes have dramatically less usable text area than rectangles.** A 200×100 diamond only fits text in roughly an 88×44 area. Plan accordingly.
+
+### Text Wrapping
+
+Excalidraw does NOT auto-wrap text to fit containers in the JSON format. **You must manually wrap text by inserting `\n` in the `text` field.** The `originalText` field should contain the same wrapped version.
+
+**Wrapping workflow:**
+
+1. **Calculate usable width** for the container shape (see padding table above)
+2. **Calculate max chars per line**: `maxChars = floor(usableWidth / charWidth)`
+3. **Wrap the text** at word boundaries to stay within `maxChars`
+4. **Count the resulting lines**
+5. **Calculate required text height**: `textHeight = lineCount × lineHeightPx`
+6. **Verify** the text height fits within the usable height of the container — if not, enlarge the container or reduce font size
+
+**Example — Rectangle 260×50 with fontSize 14:**
+- Usable width: `260 - 40 = 220px`
+- Char width: `14 × 0.6 = 8.4px`
+- Max chars/line: `floor(220 / 8.4) = 26 chars`
+- Text: "For each overloaded constraint" = 30 chars → must wrap
+- Wrapped: `"For each overloaded\nconstraint"` (19 + 10 chars)
+- Lines: 2 → height needed: `2 × 17.5 = 35px`
+- Usable height: `50 - 40 = 10px` → **DOES NOT FIT!** → increase container height to at least 75px
+
+**Example — Diamond 200×120 with fontSize 14:**
+- Usable width: `200 × 0.44 = 88px`
+- Char width: 8.4px
+- Max chars/line: `floor(88 / 8.4) = 10 chars`
+- Text: "Is it a Line?" = 14 chars → must wrap
+- Wrapped: `"Is it a\nLine?"` (7 + 5 chars)
+- Lines: 2 → height needed: `2 × 17.5 = 35px`
+- Usable height: `120 × 0.44 = 52.8px` → fits ✓
+
+### Sizing Workflow (Do This For Every Container With Text)
+
+For each container element:
+
+1. **Write out the text** you want to display
+2. **Pick a font size** (14-16 for body text, 20+ for titles)
+3. **Choose a container shape and initial size**
+4. **Calculate usable text area** using the padding table
+5. **Wrap the text** to fit within the usable width (insert `\n` at word boundaries)
+6. **Check total text height** fits within usable height
+7. **If it doesn't fit**: increase container size OR reduce font size OR shorten text
+8. **Set the text element's `width`** to the usable text width
+9. **Set the text element's `height`** to `lineCount × lineHeightPx`
+
+**Never guess container sizes.** Always calculate.
+
+### Common Mistakes
+
+| Mistake | Fix |
+|---------|-----|
+| Long text in a diamond with no wrapping | Diamonds have ~44% usable area — use short text or a much larger diamond |
+| Text `width` set wider than container | Text `width` must be ≤ usable width (container width minus padding) |
+| Text `height` set to 25px but text has 3 lines at fontSize 14 | Height should be `3 × 17.5 = 52.5px` |
+| Same size containers for short vs long text | Size each container individually based on its text content |
+| Placing text at container's x,y directly | Bound text is auto-positioned by Excalidraw — set `textAlign` and `verticalAlign` and let the renderer handle placement |
+| `originalText` differs from `text` | Keep them identical (both should include `\n` wrapping) |
+
+### Free-Floating Text Width
+
+For text NOT inside a container, set the `width` to accommodate the longest line:
+
+```
+width = longestLineCharCount × charWidth
+height = lineCount × lineHeightPx
+```
+
+This prevents free-floating text from appearing to overlap nearby elements in the rendered output.
+
+---
+
 ## JSON Structure
 
 ```json
@@ -451,10 +554,12 @@ You cannot judge a diagram from JSON alone. After generating or editing the Exca
 ### How to Render
 
 ```bash
-cd .claude/skills/excalidraw-diagram/references && uv run python render_excalidraw.py <path-to-file.excalidraw>
+cd <skill-directory>/references && uv run python render_excalidraw.py <path-to-file.excalidraw>
 ```
 
-This outputs a PNG next to the `.excalidraw` file. Then use the **Read tool** on the PNG to actually view it.
+Replace `<skill-directory>` with the actual path to this skill's folder (e.g., `.github/skills/excalidraw-diagram` for Copilot, or `.claude/skills/excalidraw-diagram` for Claude Code).
+
+This outputs a PNG next to the `.excalidraw` file. Then view the PNG to inspect the result (use whichever image viewing capability your agent provides).
 
 ### The Loop
 
@@ -503,7 +608,7 @@ The loop is done when:
 ### First-Time Setup
 If the render script hasn't been set up yet:
 ```bash
-cd .claude/skills/excalidraw-diagram/references
+cd <skill-directory>/references
 uv sync
 uv run playwright install chromium
 ```
