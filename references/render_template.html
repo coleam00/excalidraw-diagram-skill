@@ -13,7 +13,13 @@
   <div id="root"></div>
 
   <script type="module">
-    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw?bundle";
+    // Pinned to 0.18.0 with ?bundle-deps to work around an esm.sh CDN issue:
+    // under ?bundle, esm.sh tries to dynamic-import
+    // https://esm.sh/@braintree/sanitize-url@6.0.2/es2022/dist/constants.mjs
+    // which returns 404. The module never finishes loading, __moduleReady never fires,
+    // and render_excalidraw.py times out at 30s. ?bundle-deps inlines transitive deps
+    // and resolves cleanly. Verified 2026-05-02 against macOS 26.4, Playwright 1.59.
+    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle-deps";
 
     window.renderDiagram = async function(jsonData) {
       try {
