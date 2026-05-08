@@ -420,6 +420,32 @@ Position alone doesn't show relationships. If A relates to B, there must be an a
 
 Settings: `fontSize: 16`, `fontFamily: 3`, `textAlign: "center"`, `verticalAlign: "middle"`
 
+### Text Sizing Formula
+
+To prevent text overflow in containers, use this sizing rule:
+
+| Text Length | Container Width | fontSize |
+|-------------|----------------|----------|
+| ≤ 8 chars | 120px | 16 |
+| ≤ 15 chars | 160px | 16 |
+| ≤ 25 chars | 200px | 16 |
+| ≤ 40 chars | 280px | 14 |
+| > 40 chars | 360px+ | 14 |
+
+**Rule of thumb**: `width ≥ fontSize × chars × 0.55 + 40` (padding)
+
+For multi-line text, set `height ≥ fontSize × lines × lineHeight` where `lineHeight: 1.25`.
+
+### Container Fitting
+
+When placing text inside a shape:
+1. Calculate text width: `text_width = fontSize × len(text) × 0.55`
+2. Add padding: `container_width = text_width + 40` (20px each side)
+3. Set text position: `x = container_x + 20`, `y = container_y + (container_height - text_height) / 2`
+4. Set `textAlign: "center"`, `verticalAlign: "middle"` for centered text
+
+For `fontFamily: 3` (monospace), use `0.6` instead of `0.55` for the character width multiplier.
+
 ---
 
 ## JSON Structure

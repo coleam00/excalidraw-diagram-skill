@@ -268,3 +268,79 @@ Arrows must be wired **bidirectionally** to anchor properly. If you only set `st
 ```
 
 **`focus` parameter**: Controls where on the edge the arrow attaches. `-1` = left edge, `0` = center, `1` = right edge. Use non-zero values to avoid arrows crossing through text inside shapes.
+
+## Frame (grouping container)
+```json
+{
+  "type": "frame",
+  "id": "frame1",
+  "x": 50, "y": 50,
+  "width": 600, "height": 400,
+  "strokeColor": "#1e1e1e",
+  "backgroundColor": "transparent",
+  "fillStyle": "solid",
+  "strokeWidth": 1,
+  "strokeStyle": "solid",
+  "roughness": 0,
+  "opacity": 100,
+  "angle": 0,
+  "seed": 99999,
+  "version": 1,
+  "versionNonce": 88888,
+  "isDeleted": false,
+  "groupIds": [],
+  "boundElements": null,
+  "link": null,
+  "locked": false,
+  "name": "Frame Title"
+}
+```
+
+**Key properties:**
+- `name`: The frame label displayed at the top-left corner
+- Elements inside the frame should have `"frameId": "frame1"` to associate them
+- Frame provides a visual grouping container with a label — use for swimlanes, sections, modules
+
+### Swimlane Pattern
+
+Use frames to create swimlane diagrams (parallel processes, team responsibilities):
+
+```json
+[
+  {
+    "type": "frame", "id": "lane1",
+    "x": 50, "y": 50, "width": 500, "height": 350,
+    "name": "Frontend",
+    "strokeColor": "#1e1e1e", "backgroundColor": "#e7f5ff",
+    "fillStyle": "solid", "strokeWidth": 1, "roughness": 0,
+    "seed": 1, "version": 1, "versionNonce": 1,
+    "isDeleted": false, "groupIds": [], "boundElements": null, "link": null, "locked": false
+  },
+  {
+    "type": "frame", "id": "lane2",
+    "x": 50, "y": 420, "width": 500, "height": 350,
+    "name": "Backend",
+    "strokeColor": "#1e1e1e", "backgroundColor": "#fff3e0",
+    "fillStyle": "solid", "strokeWidth": 1, "roughness": 0,
+    "seed": 2, "version": 1, "versionNonce": 2,
+    "isDeleted": false, "groupIds": [], "boundElements": null, "link": null, "locked": false
+  },
+  {
+    "type": "rectangle", "id": "step1",
+    "x": 100, "y": 120, "width": 140, "height": 60,
+    "frameId": "lane1",
+    "boundElements": [{"id": "lbl1", "type": "text"}, {"id": "arr1", "type": "arrow"}],
+    "strokeColor": "#1971c2", "backgroundColor": "#a5d8ff",
+    "fillStyle": "solid", "strokeWidth": 2, "roughness": 0,
+    "seed": 3, "version": 1, "versionNonce": 3,
+    "isDeleted": false, "groupIds": [], "link": null, "locked": false,
+    "roundness": {"type": 3}
+  }
+]
+```
+
+**Swimlane rules:**
+- Each lane is a `frame` with a `name` (lane label) and distinct `backgroundColor`
+- Elements inside a lane set `"frameId": "lane_id"` 
+- Cross-lane arrows show inter-process communication
+- Keep consistent vertical spacing across lanes for alignment

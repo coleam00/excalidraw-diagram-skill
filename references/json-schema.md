@@ -63,9 +63,33 @@ All elements share these:
 }
 ```
 
+## Frame-Specific Properties
+
+| Property | Description |
+|----------|-------------|
+| `name` | Frame label displayed at top-left |
+| `frameId` | On child elements: ID of the parent frame |
+
 ## Rectangle Roundness
 
 Add for rounded corners:
 ```json
 "roundness": { "type": 3 }
 ```
+
+## Arrow Binding (Bidirectional)
+
+Arrows require **both sides** of the connection:
+
+On the arrow:
+```json
+"startBinding": {"elementId": "source_id", "focus": 0, "gap": 2},
+"endBinding": {"elementId": "target_id", "focus": 0, "gap": 2}
+```
+
+On each connected shape's `boundElements`:
+```json
+"boundElements": [{"id": "arrow_id", "type": "arrow"}]
+```
+
+Without the bidirectional wiring, arrows float and drift when elements are moved.
