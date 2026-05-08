@@ -36,6 +36,23 @@ Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` an
 }
 ```
 
+## Font Families
+
+Excalidraw supports three built-in font families. Set `fontFamily` to one of:
+
+| Value | Name | Style | Best For |
+|-------|------|-------|----------|
+| `1` | Virgil | Hand-drawn (Comic Sans-like) | Informal diagrams, brainstorming, playful UI |
+| `2` | Helvetica | Clean sans-serif | Professional diagrams, presentations |
+| `3` | Cascadia | Monospace | Code, technical diagrams, data tables (default) |
+
+**Examples**:
+```json
+{"fontFamily": 1, "text": "Hand-drawn style"}
+{"fontFamily": 2, "text": "Clean professional look"}
+{"fontFamily": 3, "text": "Monospace technical"}
+```
+
 ## Line (structural, not arrow)
 ```json
 {

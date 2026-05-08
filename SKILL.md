@@ -446,6 +446,23 @@ When placing text inside a shape:
 
 For `fontFamily: 3` (monospace), use `0.6` instead of `0.55` for the character width multiplier.
 
+### Font Families
+
+Excalidraw supports three built-in font families:
+
+| `fontFamily` | Name | Style | Use Case |
+|--------------|------|-------|----------|
+| `1` | Virgil | Hand-drawn (like Comic Sans) | Informal diagrams, brainstorming, playful UI |
+| `2` | Helvetica | Clean sans-serif | Professional diagrams, presentations |
+| `3` | Cascadia | Monospace | Code, technical diagrams, data tables (default) |
+
+**Recommendation**: Use `fontFamily: 3` (monospace) for technical diagrams — it's the most readable and predictable for text sizing. Use `fontFamily: 1` for hand-drawn/whiteboard style, and `fontFamily: 2` for clean professional look.
+
+**Text width multipliers by font**:
+- `fontFamily: 1` (Virgil): `0.55` per character
+- `fontFamily: 2` (Helvetica): `0.50` per character  
+- `fontFamily: 3` (Cascadia): `0.60` per character
+
 ---
 
 ## JSON Structure
@@ -566,7 +583,7 @@ uv run playwright install chromium
 
 ### Technical
 16. **Text clean**: `text` contains only readable words
-17. **Font**: `fontFamily: 3`
+17. **Font**: `fontFamily: 3` (default), `1` (hand-drawn), or `2` (Helvetica) as appropriate
 18. **Roughness**: `roughness: 0` for clean/modern (unless hand-drawn style requested)
 19. **Opacity**: `opacity: 100` for all elements (no transparency)
 20. **Container ratio**: <30% of text elements should be inside containers
