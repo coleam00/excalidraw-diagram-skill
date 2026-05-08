@@ -166,7 +166,69 @@ def render(
         svg_el.screenshot(path=str(output_path))
         browser.close()
 
+    # Embed source Excalidraw JSON into PNG tEXt chunk (fixes #15, #16)
+    # This allows the PNG to be re-opened and edited in excalidraw.com
+    _embed_scene_json(output_path, data)
+
     return output_path
+
+
+def _embed_scene_json(png_path: Path, scene_data: dict) -> None:
+    """Embed Excalidraw scene JSON into PNG tEXt chunk.
+
+    Uses the same mechanism as excalidraw.com's 'Export to PNG (embed scene)':
+    a tEXt chunk with keyword 'application/vnd.excalidraw+json' containing
+    a JSON envelope with the scene data.
+    """
+    import struct
+    import zlib
+
+    # Build the scene envelope
+    envelope = json.dumps({
+        "type": "excalidraw",
+        "version": 2,
+        "source": "excalidraw-diagram-skill",
+        "elements": scene_data.get("elements", []),
+        "appState": scene_data.get("appState", {}),
+        "files": scene_data.get("files", {}),
+    }, ensure_ascii=False)
+
+    # Read original PNG
+    png_data = png_path.read_bytes()
+
+    # Parse PNG chunks to find IEND
+    chunks = []
+    pos = 8  # Skip PNG signature
+    iend_pos = -1
+    while pos < len(png_data):
+        length = struct.unpack(">I", png_data[pos:pos+4])[0]
+        chunk_type = png_data[pos+4:pos+8]
+        chunk_data = png_data[pos+8:pos+8+length]
+        crc = png_data[pos+8+length:pos+12+length]
+        chunks.append((chunk_type, chunk_data, crc))
+        if chunk_type == b"IEND":
+            iend_pos = len(chunks) - 1
+            break
+        pos += 12 + length
+
+    if iend_pos < 0:
+        return  # Can't find IEND, skip embedding
+
+    # Build tEXt chunk: keyword + null separator + text
+    keyword = b"application/vnd.excalidraw+json"
+    text_data = keyword + b"\x00" + envelope.encode("utf-8")
+    text_length = struct.pack(">I", len(text_data))
+    text_crc = struct.pack(">I", zlib.crc32(b"tEXt" + text_data) & 0xFFFFFFFF)
+    text_chunk = text_length + b"tEXt" + text_data + text_crc
+
+    # Rebuild PNG: insert tEXt before IEND
+    output = png_data[:8]  # PNG signature
+    for i, (ctype, cdata, ccrc) in enumerate(chunks):
+        if i == iend_pos:
+            output += text_chunk  # Insert tEXt before IEND
+        output += struct.pack(">I", len(cdata)) + ctype + cdata + ccrc
+
+    png_path.write_bytes(output)
 
 
 def main() -> None:
