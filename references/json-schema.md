@@ -38,7 +38,7 @@ All elements share these:
 | `text` | The display text |
 | `originalText` | Same as text |
 | `fontSize` | Size in pixels (16-20 recommended) |
-| `fontFamily` | 3 for monospace (use this) |
+| `fontFamily` | 1=Virgil(hand-drawn), 2=Helvetica, 3=Cascadia(monospace, default) |
 | `textAlign` | "left", "center", "right" |
 | `verticalAlign` | "top", "middle", "bottom" |
 | `containerId` | ID of parent shape |
@@ -63,9 +63,33 @@ All elements share these:
 }
 ```
 
+## Frame-Specific Properties
+
+| Property | Description |
+|----------|-------------|
+| `name` | Frame label displayed at top-left |
+| `frameId` | On child elements: ID of the parent frame |
+
 ## Rectangle Roundness
 
 Add for rounded corners:
 ```json
 "roundness": { "type": 3 }
 ```
+
+## Arrow Binding (Bidirectional)
+
+Arrows require **both sides** of the connection:
+
+On the arrow:
+```json
+"startBinding": {"elementId": "source_id", "focus": 0, "gap": 2},
+"endBinding": {"elementId": "target_id", "focus": 0, "gap": 2}
+```
+
+On each connected shape's `boundElements`:
+```json
+"boundElements": [{"id": "arrow_id", "type": "arrow"}]
+```
+
+Without the bidirectional wiring, arrows float and drift when elements are moved.

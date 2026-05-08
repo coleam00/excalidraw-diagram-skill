@@ -12,8 +12,11 @@
 <body>
   <div id="root"></div>
 
-  <script type="module">
-    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw?bundle";
+  <!-- Use jsdelivr UMD build instead of broken esm.sh -->
+  <script src="https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.1/dist/excalidraw.min.js"></script>
+  <script>
+    // exportToSvg is exposed on the global Excalidraw object
+    const { exportToSvg } = window.Excalidraw;
 
     window.renderDiagram = async function(jsonData) {
       try {
@@ -39,6 +42,14 @@
         const root = document.getElementById("root");
         root.innerHTML = "";
         root.appendChild(svg);
+
+        // Compute actual content bounding box for accurate viewBox
+        const bbox = svg.getBBox();
+        if (bbox.width > 0 && bbox.height > 0) {
+          svg.setAttribute("viewBox", `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
+          svg.setAttribute("width", bbox.width);
+          svg.setAttribute("height", bbox.height);
+        }
 
         window.__renderComplete = true;
         window.__renderError = null;

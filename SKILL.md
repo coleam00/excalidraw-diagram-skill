@@ -420,6 +420,49 @@ Position alone doesn't show relationships. If A relates to B, there must be an a
 
 Settings: `fontSize: 16`, `fontFamily: 3`, `textAlign: "center"`, `verticalAlign: "middle"`
 
+### Text Sizing Formula
+
+To prevent text overflow in containers, use this sizing rule:
+
+| Text Length | Container Width | fontSize |
+|-------------|----------------|----------|
+| ≤ 8 chars | 120px | 16 |
+| ≤ 15 chars | 160px | 16 |
+| ≤ 25 chars | 200px | 16 |
+| ≤ 40 chars | 280px | 14 |
+| > 40 chars | 360px+ | 14 |
+
+**Rule of thumb**: `width ≥ fontSize × chars × 0.55 + 40` (padding)
+
+For multi-line text, set `height ≥ fontSize × lines × lineHeight` where `lineHeight: 1.25`.
+
+### Container Fitting
+
+When placing text inside a shape:
+1. Calculate text width: `text_width = fontSize × len(text) × 0.55`
+2. Add padding: `container_width = text_width + 40` (20px each side)
+3. Set text position: `x = container_x + 20`, `y = container_y + (container_height - text_height) / 2`
+4. Set `textAlign: "center"`, `verticalAlign: "middle"` for centered text
+
+For `fontFamily: 3` (monospace), use `0.6` instead of `0.55` for the character width multiplier.
+
+### Font Families
+
+Excalidraw supports three built-in font families:
+
+| `fontFamily` | Name | Style | Use Case |
+|--------------|------|-------|----------|
+| `1` | Virgil | Hand-drawn (like Comic Sans) | Informal diagrams, brainstorming, playful UI |
+| `2` | Helvetica | Clean sans-serif | Professional diagrams, presentations |
+| `3` | Cascadia | Monospace | Code, technical diagrams, data tables (default) |
+
+**Recommendation**: Use `fontFamily: 3` (monospace) for technical diagrams — it's the most readable and predictable for text sizing. Use `fontFamily: 1` for hand-drawn/whiteboard style, and `fontFamily: 2` for clean professional look.
+
+**Text width multipliers by font**:
+- `fontFamily: 1` (Virgil): `0.55` per character
+- `fontFamily: 2` (Helvetica): `0.50` per character  
+- `fontFamily: 3` (Cascadia): `0.60` per character
+
 ---
 
 ## JSON Structure
@@ -512,6 +555,9 @@ uv run playwright install chromium
 
 ## Quality Checklist
 
+### Pre-Render Validation (Run First)
+0. **Validated**: `uv run python validate_excalidraw.py <file.excalidraw>` ran with no errors — catches broken bindings, duplicate IDs, type typos before rendering
+
 ### Depth & Evidence (Check First for Technical Diagrams)
 1. **Research done**: Did you look up actual specs, formats, event names?
 2. **Evidence artifacts**: Are there code snippets, JSON examples, or real data?
@@ -537,7 +583,7 @@ uv run playwright install chromium
 
 ### Technical
 16. **Text clean**: `text` contains only readable words
-17. **Font**: `fontFamily: 3`
+17. **Font**: `fontFamily: 3` (default), `1` (hand-drawn), or `2` (Helvetica) as appropriate
 18. **Roughness**: `roughness: 0` for clean/modern (unless hand-drawn style requested)
 19. **Opacity**: `opacity: 100` for all elements (no transparency)
 20. **Container ratio**: <30% of text elements should be inside containers
