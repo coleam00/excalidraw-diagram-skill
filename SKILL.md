@@ -538,6 +538,9 @@ uv run playwright install chromium
 
 ## Quality Checklist
 
+### Pre-Render Validation (Run First)
+0. **Validated**: `uv run python validate_excalidraw.py <file.excalidraw>` ran with no errors — catches broken bindings, duplicate IDs, type typos before rendering
+
 ### Depth & Evidence (Check First for Technical Diagrams)
 1. **Research done**: Did you look up actual specs, formats, event names?
 2. **Evidence artifacts**: Are there code snippets, JSON examples, or real data?
