@@ -180,3 +180,91 @@ Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` an
 ```
 
 For curves: use 3+ points in `points` array.
+
+### Arrow Binding (Critical — bidirectional wiring)
+
+Arrows must be wired **bidirectionally** to anchor properly. If you only set `startBinding`/`endBinding` on the arrow, it will float and drift when elements are moved.
+
+**Step 1 — Arrow properties** (shown above): `startBinding` and `endBinding` point to the connected element IDs.
+
+**Step 2 — Source/target shape `boundElements`**: Both connected shapes must also list the arrow in their own `boundElements` array:
+
+```json
+// On elem1 (source shape)
+"boundElements": [
+  {"id": "text1", "type": "text"},
+  {"id": "arrow1", "type": "arrow"}
+]
+
+// On elem2 (target shape)
+"boundElements": [
+  {"id": "text2", "type": "text"},
+  {"id": "arrow1", "type": "arrow"}
+]
+```
+
+**Complete 3-element wired example** (rectangle → arrow → rectangle):
+```json
+[
+  {
+    "type": "rectangle", "id": "box1",
+    "x": 100, "y": 100, "width": 140, "height": 60,
+    "boundElements": [{"id": "lbl1", "type": "text"}, {"id": "arr1", "type": "arrow"}],
+    "strokeColor": "#1e1e1e", "backgroundColor": "#a5d8ff",
+    "fillStyle": "solid", "strokeWidth": 2, "roughness": 0,
+    "seed": 1, "version": 1, "versionNonce": 1,
+    "isDeleted": false, "groupIds": [], "link": null, "locked": false,
+    "roundness": {"type": 3}
+  },
+  {
+    "type": "text", "id": "lbl1",
+    "x": 130, "y": 120, "width": 80, "height": 20,
+    "text": "Source", "originalText": "Source",
+    "fontSize": 16, "fontFamily": 3,
+    "textAlign": "center", "verticalAlign": "middle",
+    "containerId": "box1",
+    "strokeColor": "#1e1e1e", "backgroundColor": "transparent",
+    "fillStyle": "solid", "strokeWidth": 1, "roughness": 0,
+    "seed": 2, "version": 1, "versionNonce": 2,
+    "isDeleted": false, "groupIds": [], "boundElements": null, "link": null, "locked": false,
+    "lineHeight": 1.25
+  },
+  {
+    "type": "arrow", "id": "arr1",
+    "x": 242, "y": 130, "width": 100, "height": 0,
+    "points": [[0, 0], [100, 0]],
+    "startBinding": {"elementId": "box1", "focus": 0, "gap": 2},
+    "endBinding": {"elementId": "box2", "focus": 0, "gap": 2},
+    "startArrowhead": null, "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e", "backgroundColor": "transparent",
+    "fillStyle": "solid", "strokeWidth": 2, "roughness": 0,
+    "seed": 3, "version": 1, "versionNonce": 3,
+    "isDeleted": false, "groupIds": [], "boundElements": null, "link": null, "locked": false
+  },
+  {
+    "type": "rectangle", "id": "box2",
+    "x": 342, "y": 100, "width": 140, "height": 60,
+    "boundElements": [{"id": "lbl2", "type": "text"}, {"id": "arr1", "type": "arrow"}],
+    "strokeColor": "#1e1e1e", "backgroundColor": "#b2f2bb",
+    "fillStyle": "solid", "strokeWidth": 2, "roughness": 0,
+    "seed": 4, "version": 1, "versionNonce": 4,
+    "isDeleted": false, "groupIds": [], "link": null, "locked": false,
+    "roundness": {"type": 3}
+  },
+  {
+    "type": "text", "id": "lbl2",
+    "x": 372, "y": 120, "width": 80, "height": 20,
+    "text": "Target", "originalText": "Target",
+    "fontSize": 16, "fontFamily": 3,
+    "textAlign": "center", "verticalAlign": "middle",
+    "containerId": "box2",
+    "strokeColor": "#1e1e1e", "backgroundColor": "transparent",
+    "fillStyle": "solid", "strokeWidth": 1, "roughness": 0,
+    "seed": 5, "version": 1, "versionNonce": 5,
+    "isDeleted": false, "groupIds": [], "boundElements": null, "link": null, "locked": false,
+    "lineHeight": 1.25
+  }
+]
+```
+
+**`focus` parameter**: Controls where on the edge the arrow attaches. `-1` = left edge, `0` = center, `1` = right edge. Use non-zero values to avoid arrows crossing through text inside shapes.
