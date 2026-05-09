@@ -451,7 +451,7 @@ You cannot judge a diagram from JSON alone. After generating or editing the Exca
 ### How to Render
 
 ```bash
-cd .claude/skills/excalidraw-diagram/references && uv run python render_excalidraw.py <path-to-file.excalidraw>
+cd .claude/skills/excalidraw-diagram/references && node render_excalidraw.js <path-to-file.excalidraw>
 ```
 
 This outputs a PNG next to the `.excalidraw` file. Then use the **Read tool** on the PNG to actually view it.
@@ -504,8 +504,8 @@ The loop is done when:
 If the render script hasn't been set up yet:
 ```bash
 cd .claude/skills/excalidraw-diagram/references
-uv sync
-uv run playwright install chromium
+npm install
+npx playwright install chromium
 ```
 
 ---

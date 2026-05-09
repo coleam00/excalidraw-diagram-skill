@@ -32,8 +32,8 @@ Just tell your agent: *"Set up the Excalidraw diagram skill renderer by followin
 
 ```bash
 cd .claude/skills/excalidraw-diagram/references
-uv sync
-uv run playwright install chromium
+npm install
+npx playwright install chromium
 ```
 
 ## Usage
@@ -57,7 +57,7 @@ excalidraw-diagram/
     color-palette.md                # Brand colors (edit this to customize)
     element-templates.md            # JSON templates for each element type
     json-schema.md                  # Excalidraw JSON format reference
-    render_excalidraw.py            # Render .excalidraw to PNG
+    render_excalidraw.js            # Render .excalidraw to PNG
     render_template.html            # Browser template for rendering
-    pyproject.toml                  # Python dependencies (playwright)
+    package.json                    # Node dependencies (playwright)
 ```

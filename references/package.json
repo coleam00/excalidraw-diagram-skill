@@ -1,0 +1,15 @@
+{
+  "name": "excalidraw-render",
+  "version": "0.1.0",
+  "description": "Render Excalidraw JSON to PNG using Playwright",
+  "main": "render_excalidraw.js",
+  "scripts": {
+    "install-browsers": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": ">=1.40.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
