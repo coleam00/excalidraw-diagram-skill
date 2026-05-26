@@ -137,11 +137,23 @@ def render(
             device_scale_factor=scale,
         )
 
+        # Capture browser console errors for debugging
+        console_messages: list[str] = []
+        page.on("console", lambda msg: console_messages.append(f"[{msg.type}] {msg.text}"))
+        page.on("pageerror", lambda err: console_messages.append(f"[pageerror] {err}"))
+
         # Load the template
         page.goto(template_url)
 
-        # Wait for the ES module to load (imports from esm.sh)
-        page.wait_for_function("window.__moduleReady === true", timeout=30000)
+        # Wait for the ES module to load (imports from esm.sh — first cold load can be slow)
+        try:
+            page.wait_for_function("window.__moduleReady === true", timeout=90000)
+        except Exception:
+            print("ERROR: ES module did not finish loading. Browser console:", file=sys.stderr)
+            for m in console_messages:
+                print(f"  {m}", file=sys.stderr)
+            browser.close()
+            sys.exit(1)
 
         # Inject the diagram data and render
         json_str = json.dumps(data)
