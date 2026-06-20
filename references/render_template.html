@@ -13,7 +13,10 @@
   <div id="root"></div>
 
   <script type="module">
-    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw?bundle";
+    // jsDelivr ships one self-contained +esm bundle, sidestepping esm.sh's
+    // transitive-import waterfall (which currently 404s on
+    // @braintree/sanitize-url .../dist/constants.mjs and hangs module load).
+    import { exportToSvg } from "https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.1/+esm";
 
     window.renderDiagram = async function(jsonData) {
       try {
