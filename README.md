@@ -1,5 +1,7 @@
 # Excalidraw Diagram Skill
 
+> Forked from [coleam00/excalidraw-diagram-skill](https://github.com/coleam00/excalidraw-diagram-skill). This fork pins the Excalidraw import in `render_template.html` to `@0.18.0` — the unpinned `latest` import currently resolves to `0.18.1`, whose esm.sh pre-bundle references a nonexistent dependency path (`@braintree/sanitize-url@6.0.2/es2022/dist/constants.mjs`), which 404s and hangs the renderer indefinitely waiting on `window.__moduleReady`. That fix has also been submitted upstream.
+
 A coding agent skill that generates beautiful and practical Excalidraw diagrams from natural language descriptions. Not just boxes-and-arrows - diagrams that **argue visually**.
 
 Compatible with any coding agent that supports skills. For agents that read from `.claude/skills/` (like [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [OpenCode](https://github.com/nicepkg/OpenCode)), just drop it in and go.
@@ -16,7 +18,7 @@ Compatible with any coding agent that supports skills. For agents that read from
 Clone or download this repo, then copy it into your project's `.claude/skills/` directory:
 
 ```bash
-git clone https://github.com/coleam00/excalidraw-diagram-skill.git
+git clone https://github.com/MarketingOpswithSam/excalidraw-diagram-skill.git
 cp -r excalidraw-diagram-skill .claude/skills/excalidraw-diagram
 ```
 
