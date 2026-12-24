@@ -13,7 +13,10 @@
   <div id="root"></div>
 
   <script type="module">
-    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw?bundle";
+    // Pinned: esm.sh's build of 0.18.1 (current latest) imports a sub-module that 404s
+    // (@braintree/sanitize-url@6.0.2/es2022/dist/constants.mjs), breaking the whole module
+    // graph. 0.18.0 builds cleanly and exports exportToSvg. See issue for details.
+    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle";
 
     window.renderDiagram = async function(jsonData) {
       try {
